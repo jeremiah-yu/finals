@@ -1,0 +1,118 @@
+@page "{id:int}"
+@model PropertyInventory.Pages.EditModel
+@{
+    ViewData["Title"] = "Edit Property";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">Edit Property</h2>
+                <span class="badge bg-primary fs-6">Unique ID: #@Model.Property.Id</span>
+            </div>
+            <div class="alert alert-info mb-3">
+                <strong><i class="bi bi-tag"></i> Unique Property ID:</strong> <span class="fs-5">#@Model.Property.Id</span>
+                <br>
+                <small>Ang ID na ito ay natatangi at hindi maaaring baguhin.</small>
+            </div>
+            <hr />
+
+            <form method="post">
+                <input type="hidden" asp-for="Property.Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Property.PropertyCode" class="form-label"></label>
+                        <input asp-for="Property.PropertyCode" class="form-control" readonly />
+                        <small class="form-text text-muted">
+                            <i class="bi bi-info-circle"></i> Property Code ay awtomatikong na-generate at hindi maaaring baguhin.
+                        </small>
+                        <span asp-validation-for="Property.PropertyCode" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Property.PropertyName" class="form-label"></label>
+                        <input asp-for="Property.PropertyName" class="form-control" />
+                        <span asp-validation-for="Property.PropertyName" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Property.Category" class="form-label"></label>
+                        <input asp-for="Property.Category" class="form-control" />
+                        <span asp-validation-for="Property.Category" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Property.Status" class="form-label"></label>
+                        <select asp-for="Property.Status" class="form-select" asp-items="Html.GetEnumSelectList<PropertyStatus>()"></select>
+                        <span asp-validation-for="Property.Status" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Property.Description" class="form-label"></label>
+                    <textarea asp-for="Property.Description" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Property.Description" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Property.Location" class="form-label"></label>
+                        <input asp-for="Property.Location" class="form-control" />
+                        <span asp-validation-for="Property.Location" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Property.DateReceived" class="form-label"></label>
+                        <input asp-for="Property.DateReceived" class="form-control" type="date" />
+                        <span asp-validation-for="Property.DateReceived" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Property.SerialNumber" class="form-label"></label>
+                        <input asp-for="Property.SerialNumber" class="form-control" />
+                        <span asp-validation-for="Property.SerialNumber" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Property.ImageUrl" class="form-label">Image Link (URL)</label>
+                    <input asp-for="Property.ImageUrl" class="form-control" type="url" placeholder="https://example.com/image.jpg" />
+                    <small class="form-text text-muted">
+                        <i class="bi bi-info-circle"></i> 
+                        Maglagay lamang ng link/URL ng image. Hindi naka-store ang actual image sa database, link lang ang naka-save.
+                    </small>
+                    @if (!string.IsNullOrEmpty(Model.Property.ImageUrl))
+                    {
+                        <div class="mt-2">
+                            <img src="@Model.Property.ImageUrl" alt="@Model.Property.PropertyName" class="img-thumbnail" style="max-height: 200px;" onerror="this.style.display='none'">
+                        </div>
+                    }
+                    <span asp-validation-for="Property.ImageUrl" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Property.Remarks" class="form-label"></label>
+                    <textarea asp-for="Property.Remarks" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Property.Remarks" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-page="Index" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

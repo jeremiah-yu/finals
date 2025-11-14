@@ -1,0 +1,167 @@
+@page "{id:int}"
+@model PropertyInventory.Pages.DetailsModel
+@{
+    ViewData["Title"] = "Property Details";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Property Details</h2>
+                <div>
+                    <a asp-page="./Edit" asp-route-id="@Model.Property?.Id" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Edit
+                    </a>
+                    <a asp-page="./Index" class="btn btn-secondary">Back to List</a>
+                </div>
+            </div>
+
+            @if (Model.Property != null)
+            {
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">@Model.Property.PropertyName</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>Property Code:</strong>
+                                <p>@Model.Property.PropertyCode</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Category:</strong>
+                                <p>@Model.Property.Category</p>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>Status:</strong>
+                                <p>
+                                    <span class="badge bg-@GetStatusColor(Model.Property.Status)">
+                                        @Model.Property.Status
+                                    </span>
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Quantity:</strong>
+                                <p>@Model.Property.Quantity</p>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>Location:</strong>
+                                <p>@Model.Property.Location</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Date Received:</strong>
+                                <p>@(Model.Property.DateReceived?.ToString("MM/dd/yyyy") ?? "N/A")</p>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.Property.Description))
+                        {
+                            <div class="mb-3">
+                                <strong>Description:</strong>
+                                <p>@Model.Property.Description</p>
+                            </div>
+                        }
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>Serial Number:</strong>
+                                <p>@(Model.Property.SerialNumber ?? "N/A")</p>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <strong>Image:</strong>
+                            <div class="row mt-2 align-items-start">
+                                <div class="col-md-6">
+                                    @if (!string.IsNullOrEmpty(Model.Property.ImageUrl))
+                                    {
+                                        <img src="@Model.Property.ImageUrl" alt="@Model.Property.PropertyName" class="img-fluid rounded" style="max-height: 280px; width: auto; object-fit: contain;" onerror="this.style.display='none'">
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-light d-flex align-items-center justify-content-center rounded" style="height: 280px;">
+                                            <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="col-md-6 d-flex flex-column align-items-start">
+                                    <div class="mb-2">
+                                        <img src="/QrCode/@Model.Property.Id" alt="QR Code" class="img-fluid" style="max-width: 200px; border: 2px solid #dee2e6; padding: 10px; background: white;" />
+                                    </div>
+                                    <div class="d-flex flex-column gap-2" style="width: 100%; max-width: 200px;">
+                                        <a href="/QrCode/@Model.Property.Id" download="@($"QRCode-{Model.Property.PropertyCode}.png")" class="btn btn-primary btn-sm">
+                                            <i class="bi bi-download"></i> Download
+                                        </a>
+                                        <button onclick="printQrCode()" class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-printer"></i> Print
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>Last Updated:</strong>
+                                <p>@Model.Property.LastUpdated.ToString("MM/dd/yyyy HH:mm")</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Updated By:</strong>
+                                <p>@(Model.Property.UpdatedBy ?? "N/A")</p>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.Property.Remarks))
+                        {
+                            <div class="mb-3">
+                                <strong>Remarks:</strong>
+                                <p>@Model.Property.Remarks</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetStatusColor(PropertyStatus status)
+    {
+        return status switch
+        {
+            PropertyStatus.Available => "success",
+            PropertyStatus.InUse => "primary",
+            PropertyStatus.UnderMaintenance => "warning",
+            PropertyStatus.Damaged => "danger",
+            PropertyStatus.Disposed => "secondary",
+            PropertyStatus.Lost => "dark",
+            _ => "secondary"
+        };
+    }
+}
+
+@section Scripts {
+    <script>
+        function printQrCode() {
+            @if (Model.Property != null)
+            {
+                <text>
+                var qrCodeUrl = '/QrCode/@Model.Property.Id';
+                var printWindow = window.open(qrCodeUrl, '_blank');
+                printWindow.onload = function() {
+                    printWindow.print();
+                };
+                </text>
+            }
+        }
+    </script>
+}
+
