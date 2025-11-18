@@ -21,4 +21,3 @@ public class PropertyHub : Hub
         await Clients.All.SendAsync("PropertyDeleted", propertyCode);
     }
 }
-

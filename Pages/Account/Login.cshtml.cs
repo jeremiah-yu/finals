@@ -1,20 +1,18 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using PropertyInventory.Models;
+using PropertyInventory.Services;
 
 namespace PropertyInventory.Pages.Account;
 
 public class LoginModel : PageModel
 {
-    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly AuthService _authService;
     private readonly ILogger<LoginModel> _logger;
 
-    public LoginModel(SignInManager<ApplicationUser> signInManager, ILogger<LoginModel> logger)
+    public LoginModel(AuthService authService, ILogger<LoginModel> logger)
     {
-        _signInManager = signInManager;
+        _authService = authService;
         _logger = logger;
     }
 
@@ -42,19 +40,14 @@ public class LoginModel : PageModel
         public bool RememberMe { get; set; }
     }
 
-    public async Task OnGetAsync(string? returnUrl = null)
+    public void OnGet(string? returnUrl = null)
     {
         if (!string.IsNullOrEmpty(ErrorMessage))
         {
             ModelState.AddModelError(string.Empty, ErrorMessage);
         }
 
-        returnUrl ??= Url.Content("~/");
-
-        // Clear the existing external cookie to ensure a clean login process
-        await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
-
-        ReturnUrl = returnUrl;
+        ReturnUrl = returnUrl ?? Url.Content("~/");
     }
 
     public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
@@ -63,27 +56,16 @@ public class LoginModel : PageModel
 
         if (ModelState.IsValid)
         {
-            var result = await _signInManager.PasswordSignInAsync(
-                Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+            var result = await _authService.LoginAsync(Input.Email, Input.Password, Input.RememberMe);
 
-            if (result.Succeeded)
+            if (result)
             {
-                var user = await _signInManager.UserManager.FindByEmailAsync(Input.Email);
-                if (user != null && await _signInManager.UserManager.IsInRoleAsync(user, "Admin"))
-                {
-                    _logger.LogInformation("User logged in.");
-                    return LocalRedirect(returnUrl);
-                }
-                else
-                {
-                    await _signInManager.SignOutAsync();
-                    ModelState.AddModelError(string.Empty, "Access denied. Admin access only.");
-                    return Page();
-                }
+                _logger.LogInformation("User logged in: {Email}", Input.Email);
+                return LocalRedirect(returnUrl);
             }
             else
             {
-                ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+                ModelState.AddModelError(string.Empty, "Invalid login attempt. Admin access only.");
                 return Page();
             }
         }

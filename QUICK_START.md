@@ -84,20 +84,12 @@ Now listening on: http://localhost:5000
 2. Navigate to: `https://localhost:5001` or `http://localhost:5000`
 3. You will be redirected to the login page
 
-### Step 7: Login
+### Step 7: Register and Login
 
-Use the default admin credentials:
-- **Email**: `admin@cdm.edu.ph`
-- **Password**: `Admin@123`
-
-## Default Admin Account
-
-The system automatically creates an admin account on first run:
-- **Email**: admin@cdm.edu.ph
-- **Password**: Admin@123
-- **Role**: Admin
-
-⚠️ **Important**: Change the default password after first login in production!
+1. Click on "Sign Up" to create a new account
+2. Fill in your details (Full Name, Email, Password)
+3. After registration, you'll need to be assigned the Admin role manually (or through database)
+4. Login with your registered credentials
 
 ## Troubleshooting
 
@@ -154,10 +146,11 @@ dotnet run --environment Production
 
 ## Next Steps After Running
 
-1. **Change Admin Password**: Update the default admin password
-2. **Add Properties**: Start adding your property inventory
-3. **Test Real-Time Updates**: Open multiple browser windows to see real-time updates
-4. **Customize**: Modify categories, statuses, and fields as needed
+1. **Register Admin Account**: Create your admin account through Sign Up page
+2. **Assign Admin Role**: Assign the Admin role to your user (via database or code)
+3. **Add Properties**: Start adding your property inventory
+4. **Test Real-Time Updates**: Open multiple browser windows to see real-time updates
+5. **Customize**: Modify categories, statuses, and fields as needed
 
 ## Additional Commands
 

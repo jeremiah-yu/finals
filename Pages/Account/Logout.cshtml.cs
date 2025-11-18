@@ -1,24 +1,23 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using PropertyInventory.Models;
+using PropertyInventory.Services;
 
 namespace PropertyInventory.Pages.Account;
 
 public class LogoutModel : PageModel
 {
-    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly AuthService _authService;
     private readonly ILogger<LogoutModel> _logger;
 
-    public LogoutModel(SignInManager<ApplicationUser> signInManager, ILogger<LogoutModel> logger)
+    public LogoutModel(AuthService authService, ILogger<LogoutModel> logger)
     {
-        _signInManager = signInManager;
+        _authService = authService;
         _logger = logger;
     }
 
     public async Task<IActionResult> OnPost(string? returnUrl = null)
     {
-        await _signInManager.SignOutAsync();
+        await _authService.LogoutAsync();
         _logger.LogInformation("User logged out.");
         if (returnUrl != null)
         {
@@ -30,4 +29,3 @@ public class LogoutModel : PageModel
         }
     }
 }
-

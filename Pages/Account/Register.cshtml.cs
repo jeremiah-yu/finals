@@ -1,27 +1,18 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using PropertyInventory.Models;
+using PropertyInventory.Services;
 
 namespace PropertyInventory.Pages.Account;
 
 public class RegisterModel : PageModel
 {
-    private readonly SignInManager<ApplicationUser> _signInManager;
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly RoleManager<IdentityRole> _roleManager;
+    private readonly AuthService _authService;
     private readonly ILogger<RegisterModel> _logger;
 
-    public RegisterModel(
-        UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager,
-        RoleManager<IdentityRole> roleManager,
-        ILogger<RegisterModel> logger)
+    public RegisterModel(AuthService authService, ILogger<RegisterModel> logger)
     {
-        _userManager = userManager;
-        _signInManager = signInManager;
-        _roleManager = roleManager;
+        _authService = authService;
         _logger = logger;
     }
 
@@ -64,42 +55,23 @@ public class RegisterModel : PageModel
 
         if (ModelState.IsValid)
         {
-            var user = new ApplicationUser
+            var result = await _authService.RegisterAsync(Input.Email, Input.Password, Input.FullName);
+
+            if (result)
             {
-                UserName = Input.Email,
-                Email = Input.Email,
-                FullName = Input.FullName,
-                EmailConfirmed = true,
-                CreatedAt = DateTime.Now
-            };
-
-            var result = await _userManager.CreateAsync(user, Input.Password);
-
-            if (result.Succeeded)
-            {
-                // Ensure Admin role exists
-                if (!await _roleManager.RoleExistsAsync("Admin"))
-                {
-                    await _roleManager.CreateAsync(new IdentityRole("Admin"));
-                }
-
-                // Assign user to Admin role
-                await _userManager.AddToRoleAsync(user, "Admin");
-
                 _logger.LogInformation("User created a new account with password.");
 
-                await _signInManager.SignInAsync(user, isPersistent: false);
+                // Auto-login after registration
+                await _authService.LoginAsync(Input.Email, Input.Password, false);
                 return LocalRedirect(returnUrl);
             }
-
-            foreach (var error in result.Errors)
+            else
             {
-                ModelState.AddModelError(string.Empty, error.Description);
+                ModelState.AddModelError(string.Empty, "Registration failed. Email may already be in use.");
             }
         }
 
         return Page();
     }
 }
-
 

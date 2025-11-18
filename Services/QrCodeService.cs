@@ -19,4 +19,3 @@ public class QrCodeService
         return Convert.ToBase64String(qrCodeBytes);
     }
 }
-

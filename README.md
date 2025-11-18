@@ -59,19 +59,13 @@ A web-based, real-time tracking property inventory management system built with 
    - Navigate to `https://localhost:5001` or `http://localhost:5000`
    - You will be redirected to the login page
 
-## Default Admin Credentials
-
-- **Email**: `admin@cdm.edu.ph`
-- **Password**: `Admin@123`
-
-**⚠️ Important**: Change the default admin password after first login in production!
-
 ## Database Seeding
 
 The application automatically seeds:
 - Admin role
-- Default admin user
-- Sample property data (3 sample properties)
+- Sample property data (if database is empty)
+
+**Note**: No default admin user is created. Users must register through the Sign Up page.
 
 ## Project Structure
 
